@@ -52,7 +52,7 @@ final class PatcherClient {
                     handler.postDelayed(() -> sendNow(Protocol.MSG_REGISTER, new Bundle()), 300);
                     break;
                 }
-                listener.onSnapshot(running, data.getString(Protocol.KEY_JOB), data.getInt(Protocol.KEY_STEP),
+                PatcherClient.this.listener.onSnapshot(running, data.getString(Protocol.KEY_JOB), data.getInt(Protocol.KEY_STEP),
                         data.getInt(Protocol.KEY_PERCENT), data.getString(Protocol.KEY_DETAIL), lines == null ? new ArrayList<>() : lines);
                 if (!running) {
                     watchingJob = false;
@@ -60,20 +60,20 @@ final class PatcherClient {
                 }
                 break;
             case Protocol.MSG_LOG:
-                listener.onLog(data.getString(Protocol.KEY_LEVEL), data.getString(Protocol.KEY_LINE));
+                PatcherClient.this.listener.onLog(data.getString(Protocol.KEY_LEVEL), data.getString(Protocol.KEY_LINE));
                 break;
             case Protocol.MSG_PROGRESS:
-                listener.onProgress(data.getString(Protocol.KEY_JOB), data.getInt(Protocol.KEY_STEP),
+                PatcherClient.this.listener.onProgress(data.getString(Protocol.KEY_JOB), data.getInt(Protocol.KEY_STEP),
                         data.getInt(Protocol.KEY_PERCENT), data.getString(Protocol.KEY_DETAIL));
                 break;
             case Protocol.MSG_DONE:
                 watchingJob = false;
-                listener.onDone(data.getString(Protocol.KEY_JOB), data.getBoolean(Protocol.KEY_OK));
+                PatcherClient.this.listener.onDone(data.getString(Protocol.KEY_JOB), data.getBoolean(Protocol.KEY_OK));
                 releaseIfIdle();
                 break;
             case Protocol.MSG_SCAN_DONE:
                 pendingScans = Math.max(0, pendingScans - 1);
-                listener.onScanDone(data.getString(Protocol.KEY_BUNDLE_DIR), data.getBoolean(Protocol.KEY_OK),
+                PatcherClient.this.listener.onScanDone(data.getString(Protocol.KEY_BUNDLE_DIR), data.getBoolean(Protocol.KEY_OK),
                         data.getString(Protocol.KEY_DETAIL), data.getString(Protocol.KEY_ERROR));
                 releaseIfIdle();
                 break;
@@ -108,10 +108,10 @@ final class PatcherClient {
             pendingScans = 0;
             unbindQuietly();
             if (wasWatching) {
-                listener.onDone(null, false);
+                PatcherClient.this.listener.onDone(null, false);
             }
             if (scans > 0) {
-                listener.onScanDone(null, false, null, "Процесс патчера неожиданно завершился (вероятно, не хватило памяти).");
+                PatcherClient.this.listener.onScanDone(null, false, null, "Процесс патчера неожиданно завершился (вероятно, не хватило памяти).");
             }
         }
     };
