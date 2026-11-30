@@ -71,6 +71,7 @@ dependencies {
     // apkzlib использует типы Guava в публичном API.
     implementation("com.google.guava:guava:33.3.1-jre")
     // ARSCLib (REAndroid, Apache-2.0) — склейка сплит-APK, как в APKEditor.
+    // Из jar убраны заглушки android.* и org.xmlpull.*: на Android они есть в системе.
     implementation(files("libs/ARSCLib.jar"))
 }
 
