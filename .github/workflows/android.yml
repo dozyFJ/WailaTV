@@ -28,20 +28,34 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p android/app/src/main/assets/patches
-          API="https://gitlab.com/api/v4/projects/ReVanced%2Frevanced-patches/releases/permalink/latest"
-          curl -fsSL "$API" -o release.json || true
+          curl -fsSL "https://gitlab.com/api/v4/projects/ReVanced%2Frevanced-patches/releases?per_page=30" -o releases.json || true
           URL=$(python3 - <<'PY' || true
-          import json
-          r = json.load(open("release.json"))
-          print("ссылка: релиз", r.get("tag_name"), flush=True)
-          links = r.get("assets", {}).get("links", [])
-          for l in links:
-              print("ссылка:", l.get("name"), l.get("url"), l.get("direct_asset_url"), flush=True)
-          for l in links:
-              name = (l.get("name") or "") + " " + (l.get("url") or "")
-              if ".rvp" in name:
-                  print(l.get("direct_asset_url") or l.get("url"))
+          import json, re
+          releases = json.load(open("releases.json"))
+          def find(rel):
+              for l in rel.get("assets", {}).get("links", []):
+                  if ".rvp" in (l.get("name") or "") + (l.get("url") or ""):
+                      return l.get("direct_asset_url") or l.get("url")
+              text = rel.get("description") or ""
+              m = re.search(r"\((https?://[^)\s]+?\.rvp)\)", text) or re.search(r"\((/uploads/[^)\s]+?\.rvp)\)", text)
+              if m:
+                  u = m.group(1)
+                  return u if u.startswith("http") else "https://gitlab.com/ReVanced/revanced-patches" + u
+              for src in rel.get("assets", {}).get("sources", []):
+                  pass
+              return None
+          # Сначала стабильные релизы, потом dev.
+          ordered = [r for r in releases if "dev" not in r.get("tag_name", "")] + [r for r in releases if "dev" in r.get("tag_name", "")]
+          for rel in ordered:
+              u = find(rel)
+              print("ссылка:", rel.get("tag_name"), u, flush=True)
+              if u:
+                  print(u)
                   break
+          else:
+              r0 = releases[0] if releases else {}
+              print("ссылка: нет .rvp; пример описания:", (r0.get("description") or "")[:800].replace("\n", " | "), flush=True)
+              print("ссылка: assets:", json.dumps(r0.get("assets"))[:800], flush=True)
           PY
           )
           echo "$URL"
