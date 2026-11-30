@@ -18,12 +18,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
       - name: Собрать ReVanced Patcher, Apktool и multidexlib2 из исходников
         if: hashFiles('android/third_party/m2/app/revanced/patcher-android/**') == ''
         run: |
-          sdkmanager "platforms;android-33" "platforms;android-36"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "platforms;android-36" > /dev/null
           scripts/build-revanced-deps.sh
 
       - name: Собрать APK
