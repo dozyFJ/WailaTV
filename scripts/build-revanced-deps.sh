@@ -8,6 +8,8 @@ OUT="$ROOT/android/third_party/m2"
 LOCAL="$HOME/.m2/repository/app/revanced"
 
 git clone -q https://github.com/ReVanced/Apktool "$WORK/Apktool"
+# Коммит 2.10.1.1 доступен только через ветку PR #3 форка ReVanced.
+git -C "$WORK/Apktool" fetch -q origin refs/pull/3/head
 git -C "$WORK/Apktool" checkout -q 49eeed6d   # build: start new dev cycle (2.10.1.1)
 # Убираем подпись GPG (нужна только для публикации в GitHub Packages).
 python3 - "$WORK/Apktool/build.gradle.kts" <<'PY'
