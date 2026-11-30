@@ -29,13 +29,35 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/patches
           API="https://gitlab.com/api/v4/projects/ReVanced%2Frevanced-patches/releases/permalink/latest"
-          URL=$(curl -fsSL "$API" | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(l['url'] for l in r['assets']['links'] if l['url'].endswith('.rvp')))" || true)
-          if [ -z "$URL" ]; then
-            URL=$(curl -fsSL "https://api.github.com/repos/ReVanced/revanced-patches/releases/latest" | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.rvp')))" || true)
-          fi
+          curl -fsSL "$API" -o release.json || true
+          URL=$(python3 - <<'PY' || true
+          import json
+          r = json.load(open("release.json"))
+          print("ссылка: релиз", r.get("tag_name"), flush=True)
+          links = r.get("assets", {}).get("links", [])
+          for l in links:
+              print("ссылка:", l.get("name"), l.get("url"), l.get("direct_asset_url"), flush=True)
+          for l in links:
+              name = (l.get("name") or "") + " " + (l.get("url") or "")
+              if ".rvp" in name:
+                  print(l.get("direct_asset_url") or l.get("url"))
+                  break
+          PY
+          )
+          echo "$URL"
+          URL=$(echo "$URL" | grep -v '^ссылка:' | tail -1)
           echo "Набор патчей: $URL"
           [ -n "$URL" ] && curl -fsSL -o android/app/src/main/assets/patches/revanced-patches.rvp "$URL"
           ls -la android/app/src/main/assets/patches || true
+
+      - name: Встроить GmsCore от ReVanced (замена сервисов Google для входа в аккаунт)
+        continue-on-error: true
+        run: |
+          mkdir -p android/app/src/main/assets/gmscore
+          URL=$(curl -fsSL "https://api.github.com/repos/ReVanced/GmsCore/releases/latest" | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.apk') and 'hw' not in a['name']))" || true)
+          echo "GmsCore: $URL"
+          [ -n "$URL" ] && curl -fsSL -o android/app/src/main/assets/gmscore/gmscore.apk "$URL"
+          ls -la android/app/src/main/assets/gmscore || true
 
       - name: Собрать APK
         run: cd android && ./gradlew --no-daemon :app:assembleRelease

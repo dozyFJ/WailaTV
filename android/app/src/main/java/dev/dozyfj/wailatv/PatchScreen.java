@@ -140,6 +140,7 @@ final class PatchScreen {
             installed.setOnClickListener(v -> openInstalled());
             card.addView(installed, ui.gap(8));
             content.addView(card, ui.cardParams());
+            renderYouTube(content);
             renderTargets(content);
             return;
         }
@@ -261,6 +262,72 @@ final class PatchScreen {
             card.addView(ui.body("Патчи подходят для любой версии."), ui.gap(6));
         }
         content.addView(card, ui.cardParams());
+    }
+
+    static final String YOUTUBE = "com.google.android.youtube";
+    static final String GMSCORE = "app.revanced.android.gms";
+    static final String GMSCORE_ASSET = "gmscore/gmscore.apk";
+
+    /** YouTube без рекламы на патчах ReVanced: GmsCore для входа в аккаунт + патчи по умолчанию. */
+    private void renderYouTube(LinearLayout content) {
+        List<Bundles.Patch> patches = a.bundles.patches();
+        Map<String, List<Bundles.Patch>> targets = Compat.byPackage(patches);
+        List<Bundles.Patch> forYouTube = targets.get(YOUTUBE);
+        boolean gmsAsset = hasAsset(GMSCORE_ASSET);
+        if (forYouTube == null && !gmsAsset) {
+            return;
+        }
+        LinearLayout card = ui.newCard();
+        card.addView(ui.title("YouTube без рекламы"));
+        card.addView(ui.body("Как ReVanced: блокировка рекламы, фоновое воспроизведение, SponsorBlock и другие патчи "
+                + "из открытого набора ReVanced Patches. Вход в аккаунт Google — через GmsCore от ReVanced."), ui.gap(6));
+        if (forYouTube != null) {
+            Compat.Report report = Compat.check(forYouTube, YOUTUBE, null);
+            String recommended = report.recommended();
+            card.addView(ui.text("Нужна версия YouTube: " + (recommended == null ? "любая" : recommended), 14, ui.ink(), true), ui.gap(8));
+            card.addView(ui.body("Скачайте цельный APK этой версии (не .apks/.xapk) и выберите его — патчи по умолчанию включатся сами."), ui.gap(2));
+        }
+        String gms = installedVersion(GMSCORE);
+        card.addView(ui.text("GmsCore: " + (gms == null ? "не установлен" : "установлен " + gms), 14,
+                gms == null ? ui.warning() : ui.success(), true), ui.gap(8));
+        LinearLayout buttons = ui.row();
+        if (gmsAsset) {
+            android.widget.Button install = ui.button(gms == null ? "Установить GmsCore" : "Обновить GmsCore", gms == null);
+            install.setOnClickListener(v -> installGmsCore());
+            buttons.addView(install, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        android.widget.Button pick = ui.button("Выбрать APK YouTube", gms != null || !gmsAsset);
+        pick.setOnClickListener(v -> a.pickFile(MainActivity.REQ_APK, "*/*"));
+        LinearLayout.LayoutParams pickParams = new LinearLayout.LayoutParams(0, -2, 1f);
+        if (buttons.getChildCount() > 0) {
+            pickParams.setMarginStart(ui.dp(8));
+        }
+        buttons.addView(pick, pickParams);
+        card.addView(buttons, ui.gap(12));
+        content.addView(card, ui.cardParams());
+    }
+
+    private boolean hasAsset(String name) {
+        try (java.io.InputStream in = a.getAssets().open(name)) {
+            return in != null;
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
+    private void installGmsCore() {
+        a.io.execute(() -> {
+            try {
+                File target = new File(a.getCacheDir(), "gmscore.apk");
+                try (java.io.InputStream in = a.getAssets().open(GMSCORE_ASSET);
+                     java.io.OutputStream out = new java.io.FileOutputStream(target)) {
+                    ApkSource.copy(in, out);
+                }
+                a.main.post(() -> a.install(target, GMSCORE));
+            } catch (Exception e) {
+                a.main.post(() -> a.error("GmsCore", e));
+            }
+        });
     }
 
     /** Приложения, для которых в библиотеке есть патчи, — быстрый выбор из установленных. */
