@@ -9,6 +9,7 @@
 | [multidexlib2](https://github.com/ReVanced/multidexlib2) | 3.0.3.r3 | GPL-3.0 | чтение/запись multidex |
 | [smali / dexlib2](https://github.com/google/smali) | 3.0.x | BSD-3-Clause | байткод Dalvik |
 | apksig, apkzlib, aapt2 | AOSP | Apache-2.0 | подпись, запись APK, компиляция ресурсов |
+| [ARSCLib / APKEditor](https://github.com/REAndroid/APKEditor) | ARSCLib.jar из APKEditor 1.4.9 | Apache-2.0 | склейка сплит-APK (`split/`, `app/libs/ARSCLib.jar`) |
 | Bouncy Castle | 1.83 | MIT | ключи и сертификаты |
 | Kotlin, Guava, Apache Commons | — | Apache-2.0 | зависимости патчера |
 

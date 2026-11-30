@@ -41,6 +41,8 @@ final class ApkSource {
         String origin;
         /** Установленная на устройстве версия этого пакета или null. */
         String installedVersion;
+        /** Архив сплитов (.apkm/.apks/.xapk или установленное приложение со сплитами). */
+        boolean bundle;
     }
 
     static final class Installed {
@@ -87,23 +89,48 @@ final class ApkSource {
 
     static File copyInstalled(Context context, Installed app) throws IOException {
         if (app.split) {
-            throw new IOException("«" + app.label + "» установлено как набор сплит-APK. Нужен цельный APK-файл этой версии.");
+            // Установленное из Play приложение — base.apk + сплиты; собираем их в архив, его склеит патчер.
+            File target = new File(inputDir(context), app.packageName + "-" + System.currentTimeMillis() + ".apks");
+            try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(new FileOutputStream(target))) {
+                zip.setLevel(java.util.zip.Deflater.NO_COMPRESSION);
+                addToZip(zip, new File(app.info.sourceDir), "base.apk");
+                for (String split : app.info.splitSourceDirs) {
+                    File file = new File(split);
+                    addToZip(zip, file, file.getName());
+                }
+            }
+            return target;
         }
         File target = new File(inputDir(context), app.packageName + "-" + System.currentTimeMillis() + ".apk");
         Files.copy(new File(app.info.sourceDir).toPath(), target.toPath());
         return target;
     }
 
+    private static void addToZip(java.util.zip.ZipOutputStream zip, File file, String name) throws IOException {
+        zip.putNextEntry(new java.util.zip.ZipEntry(name));
+        try (InputStream in = new java.io.FileInputStream(file)) {
+            copy(in, zip);
+        }
+        zip.closeEntry();
+    }
+
     static Apk inspect(Context context, File file, String origin) throws IOException {
-        checkArchive(file);
+        boolean bundle = dev.dozyfj.wailatv.split.SplitMerger.isBundle(file);
+        File manifestSource = file;
+        if (bundle) {
+            manifestSource = new File(context.getCacheDir(), "bundle-base.apk");
+            dev.dozyfj.wailatv.split.SplitMerger.extractBase(file, manifestSource);
+        } else {
+            checkArchive(file);
+        }
         PackageManager pm = context.getPackageManager();
-        PackageInfo info = pm.getPackageArchiveInfo(file.getPath(), 0);
+        PackageInfo info = pm.getPackageArchiveInfo(manifestSource.getPath(), 0);
         if (info == null || info.applicationInfo == null) {
             throw new IOException("Не удалось прочитать APK: файл повреждён или это не APK.");
         }
         ApplicationInfo app = info.applicationInfo;
-        app.sourceDir = file.getPath();
-        app.publicSourceDir = file.getPath();
+        app.sourceDir = manifestSource.getPath();
+        app.publicSourceDir = manifestSource.getPath();
         Apk apk = new Apk();
         apk.file = file;
         apk.packageName = info.packageName;
@@ -111,7 +138,8 @@ final class ApkSource {
         apk.versionCode = info.getLongVersionCode();
         apk.minSdk = app.minSdkVersion;
         apk.size = file.length();
-        apk.origin = origin;
+        apk.origin = bundle ? origin + " · сплиты" : origin;
+        apk.bundle = bundle;
         CharSequence label = app.loadLabel(pm);
         apk.label = label == null ? info.packageName : label.toString();
         apk.icon = smallIcon(context, app.loadIcon(pm));
@@ -119,6 +147,9 @@ final class ApkSource {
             apk.installedVersion = pm.getPackageInfo(info.packageName, 0).versionName;
         } catch (PackageManager.NameNotFoundException e) {
             apk.installedVersion = null;
+        }
+        if (bundle) {
+            manifestSource.delete();
         }
         return apk;
     }

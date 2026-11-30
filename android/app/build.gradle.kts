@@ -10,8 +10,8 @@ android {
         applicationId = "dev.dozyfj.wailatv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
     }
     signingConfigs {
         create("wailaRelease") {
@@ -70,6 +70,8 @@ dependencies {
     implementation("org.bouncycastle:bcpkix-jdk18on:1.83")
     // apkzlib использует типы Guava в публичном API.
     implementation("com.google.guava:guava:33.3.1-jre")
+    // ARSCLib (REAndroid, Apache-2.0) — склейка сплит-APK, как в APKEditor.
+    implementation(files("libs/ARSCLib.jar"))
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {

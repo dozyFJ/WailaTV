@@ -132,7 +132,7 @@ final class PatchScreen {
             head.addView(title);
             card.addView(head);
             card.addView(ui.body("Файл копируется во внутреннюю папку WailaTV и никуда не отправляется. "
-                    + "Нужен цельный APK (не .apks/.xapk/.apkm)."), ui.gap(8));
+                    + "Подходят APK и архивы сплитов .apkm/.apks/.xapk."), ui.gap(8));
             android.widget.Button file = ui.button("Выбрать файл APK", true);
             file.setOnClickListener(v -> a.pickFile(MainActivity.REQ_APK, "*/*"));
             card.addView(file, ui.gap(14));
@@ -285,7 +285,7 @@ final class PatchScreen {
             Compat.Report report = Compat.check(forYouTube, YOUTUBE, null);
             String recommended = report.recommended();
             card.addView(ui.text("Нужна версия YouTube: " + (recommended == null ? "любая" : recommended), 14, ui.ink(), true), ui.gap(8));
-            card.addView(ui.body("Скачайте цельный APK этой версии (не .apks/.xapk) и выберите его — патчи по умолчанию включатся сами."), ui.gap(2));
+            card.addView(ui.body("Выберите APK или архив сплитов (.apkm/.apks/.xapk) этой версии — патчи по умолчанию включатся сами."), ui.gap(2));
         }
         String gms = installedVersion(GMSCORE);
         card.addView(ui.text("GmsCore: " + (gms == null ? "не установлен" : "установлен " + gms), 14,
@@ -498,9 +498,7 @@ final class PatchScreen {
             meta.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             texts.addView(meta);
             row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
-            if (app.split) {
-                row.addView(ui.chip("сплит", ui.muted()));
-            } else if (patches != null) {
+            if (patches != null) {
                 Compat.Report report = Compat.check(patches, app.packageName, app.versionName);
                 row.addView(ui.chip(patches.size() + " патч.", report.supported.isEmpty() ? ui.warning() : ui.success()));
             }
@@ -515,7 +513,7 @@ final class PatchScreen {
     }
 
     private void useInstalled(ApkSource.Installed app) {
-        if (app.split) {
+        if (false && app.split) {
             new AlertDialog.Builder(a).setTitle("Сплит-APK")
                     .setMessage("«" + app.label + "» установлено из нескольких APK (сплитов). Патчить можно только цельный APK — "
                             + "найдите полный APK версии " + app.versionName + " и выберите его файлом.")
@@ -1120,6 +1118,7 @@ final class PatchScreen {
                     .put("versionCode", apk.versionCode)
                     .put("label", apk.label)
                     .put("apkSize", apk.size)
+                    .put("bundle", apk.bundle)
                     .put("origin", apk.origin)
                     .put("bundles", new JSONArray(byBundle.values()))
                     .put("keystore", a.keys.file().getAbsolutePath())

@@ -114,8 +114,8 @@ class PatchJob(
 
     private fun execute(temp: File, unsigned: File, applied: JSONArray, failed: JSONArray) {
         step(Protocol.STEP_PREPARE, "", 1)
-        val input = File(job.getString("input"))
-        require(input.isFile) { "Исходный APK не найден: ${input.path}" }
+        val source = File(job.getString("input"))
+        require(source.isFile) { "Исходный APK не найден: ${source.path}" }
         val runtime = Runtime.getRuntime()
         log(Protocol.LEVEL_INFO, "WailaTV · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.SUPPORTED_ABIS.joinToString()}")
         log(Protocol.LEVEL_INFO, "Память процесса патчера: ${runtime.maxMemory() / (1024 * 1024)} МБ")
@@ -125,6 +125,14 @@ class PatchJob(
         val framework = File(context.filesDir, "framework").apply { mkdirs() }
         temp.deleteRecursively()
         temp.mkdirs()
+        val input = if (dev.dozyfj.wailatv.split.SplitMerger.isBundle(source)) {
+            step(Protocol.STEP_PREPARE, "склейка сплитов", 2)
+            val merged = File(temp, "merged.apk")
+            dev.dozyfj.wailatv.split.SplitMerger.merge(source, merged, temp, Build.SUPPORTED_ABIS) { log(Protocol.LEVEL_INFO, it) }
+            merged
+        } else {
+            source
+        }
 
         step(Protocol.STEP_LOAD, "", 4)
         val continueOnError = job.optBoolean("continueOnError")

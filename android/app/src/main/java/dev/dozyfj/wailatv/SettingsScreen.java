@@ -317,6 +317,7 @@ final class SettingsScreen {
                 {"multidexlib2", "GPL-3.0 · github.com/ReVanced/multidexlib2"},
                 {"smali / dexlib2", "BSD-3-Clause · github.com/google/smali"},
                 {"apksig, apkzlib, aapt2", "Apache-2.0 · Android Open Source Project"},
+                {"ARSCLib / APKEditor (склейка сплитов)", "Apache-2.0 · github.com/REAndroid/APKEditor"},
                 {"Bouncy Castle", "MIT · bouncycastle.org"},
                 {"Kotlin, Guava, Apache Commons", "Apache-2.0"},
                 {"Дизайн Glass UI", "из Pulse / chatPuls (dozyFJ)"},
