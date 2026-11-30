@@ -68,4 +68,14 @@ dependencies {
     implementation("com.android.tools.build:apkzlib:9.0.0")
     implementation("com.android.tools.build:apksig:9.0.0")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.83")
+    // apkzlib использует типы Guava в публичном API.
+    implementation("com.google.guava:guava:33.3.1-jre")
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.freeCompilerArgs.addAll(
+        // ReVanced Patcher собран с экспериментальными возможностями Kotlin (context parameters).
+        "-Xskip-prerelease-check",
+        "-Xcontext-parameters",
+    )
 }
