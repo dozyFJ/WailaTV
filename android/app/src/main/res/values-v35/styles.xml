@@ -1,0 +1,26 @@
+<resources>
+    <style name="WailaTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/waila_accent_light</item>
+        <item name="android:statusBarColor">#D9E1E9</item>
+        <item name="android:navigationBarColor">#D9E1E9</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#D9E1E9</item>
+        <item name="android:colorBackgroundFloating">#e6eaed</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+    <style name="WailaDarkTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/waila_accent_dark</item>
+        <item name="android:statusBarColor">#1A1E23</item>
+        <item name="android:navigationBarColor">#1A1E23</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#1A1E23</item>
+        <item name="android:colorBackgroundFloating">#292b2e</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
