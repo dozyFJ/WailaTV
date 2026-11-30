@@ -41,11 +41,7 @@ fun main(args: Array<String>) {
     val all = loaded.patchesByFile.values.flatten()
     val chosen: Patch = all.firstOrNull { it.name.equals("Change package name", ignoreCase = true) }
         ?: error("Нет универсального патча «Change package name»; есть: ${all.mapNotNull { it.name }.take(20)}")
-    chosen.options["packageName"]?.let {
-        @Suppress("UNCHECKED_CAST")
-        (it as app.revanced.patcher.patch.Option<Any?>).value = "dev.dozyfj.wailatv.smoketest"
-    }
-    println("✓ Патч: ${chosen.name}")
+    println("✓ Патч: ${chosen.name}, опции: ${chosen.options.keys}")
 
     // 3. Патчинг.
     val started = System.currentTimeMillis()
