@@ -56,6 +56,14 @@ jobs:
       - name: Собрать APK
         run: cd android && ./gradlew --no-daemon :app:assembleRelease
 
+      - name: Прогон движка патчинга (JVM)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/target.apk" https://github.com/dozyFJ/chatPuls-/releases/download/v0.3.16/PulseMessenger-0.3.16.apk
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          cd smoketest && ../android/gradlew --no-daemon -q -p . run --args="$GITHUB_WORKSPACE/android/app/src/main/assets/patches/revanced-patches.rvp $RUNNER_TEMP/target.apk $RUNNER_TEMP/smoke $AAPT"
+          "$(dirname "$AAPT")/apksigner" verify --print-certs "$RUNNER_TEMP/smoke/patched.apk" | head -2
+          "$(dirname "$AAPT")/aapt2" dump badging "$RUNNER_TEMP/smoke/patched.apk" | head -1
+
       - name: Назвать APK по версии
         id: apk
         run: |
