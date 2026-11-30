@@ -42,11 +42,16 @@ final class LibraryScreen {
         title.setPadding(ui.dp(8), 0, 0, 0);
         head.addView(title);
         intro.addView(head);
-        intro.addView(ui.body("WailaTV не ходит в интернет. Скачайте файл патчей (.rvp, например релиз ReVanced Patches) "
-                + "любым способом и импортируйте его. Набор с тем же именем заменяется — так патчи обновляются вручную."), ui.gap(6));
+        intro.addView(ui.body("WailaTV не ходит в интернет. Свежий набор ReVanced Patches встроен в APK при сборке; "
+                + "новую версию (.rvp) можно скачать любым способом и импортировать — набор с тем же именем заменяется."), ui.gap(6));
         android.widget.Button pick = ui.button("Импортировать .rvp", true);
         pick.setOnClickListener(v -> a.pickFile(MainActivity.REQ_BUNDLE, "*/*"));
         intro.addView(pick, ui.gap(12));
+        if (a.hasBundledPatches()) {
+            android.widget.Button bundled = ui.button("Восстановить встроенный набор", false);
+            bundled.setOnClickListener(v -> a.restoreBundledPatches());
+            intro.addView(bundled, ui.gap(8));
+        }
         content.addView(intro, ui.cardParams());
 
         List<Bundles.Bundle> list = a.bundles.list();

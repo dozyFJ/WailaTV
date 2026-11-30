@@ -24,6 +24,19 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "platforms;android-36" > /dev/null
           scripts/build-revanced-deps.sh
 
+      - name: Встроить свежий набор ReVanced Patches (.rvp)
+        continue-on-error: true
+        run: |
+          mkdir -p android/app/src/main/assets/patches
+          API="https://gitlab.com/api/v4/projects/ReVanced%2Frevanced-patches/releases/permalink/latest"
+          URL=$(curl -fsSL "$API" | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(l['url'] for l in r['assets']['links'] if l['url'].endswith('.rvp')))" || true)
+          if [ -z "$URL" ]; then
+            URL=$(curl -fsSL "https://api.github.com/repos/ReVanced/revanced-patches/releases/latest" | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.rvp')))" || true)
+          fi
+          echo "Набор патчей: $URL"
+          [ -n "$URL" ] && curl -fsSL -o android/app/src/main/assets/patches/revanced-patches.rvp "$URL"
+          ls -la android/app/src/main/assets/patches || true
+
       - name: Собрать APK
         run: cd android && ./gradlew --no-daemon :app:assembleRelease
 

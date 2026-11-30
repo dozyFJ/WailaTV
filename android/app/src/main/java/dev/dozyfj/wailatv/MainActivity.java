@@ -142,6 +142,7 @@ public final class MainActivity extends Activity implements PatcherClient.Listen
                 App.recordCrash(this, "создание ключа", e);
             }
         });
+        importBundledPatchesOnce();
         scanMissingCatalogs();
         reconnectToRunningJob();
         handleIntent(getIntent());
@@ -630,6 +631,50 @@ public final class MainActivity extends Activity implements PatcherClient.Listen
         scanErrors.remove(bundle.dir.getAbsolutePath());
         client.scan(bundle.dir);
         updateStatus();
+    }
+
+    static final String BUNDLED_ASSET = "patches/revanced-patches.rvp";
+
+    boolean hasBundledPatches() {
+        try (InputStream in = getAssets().open(BUNDLED_ASSET)) {
+            return in != null;
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
+    /** При первом запуске кладём в библиотеку набор патчей, встроенный в APK при сборке (офлайн). */
+    private void importBundledPatchesOnce() {
+        long installed = 0;
+        try {
+            installed = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // Без времени установки просто импортируем один раз.
+        }
+        if (prefs.getLong("bundledImported", -1) == installed || !hasBundledPatches()) {
+            return;
+        }
+        final long stamp = installed;
+        io.execute(() -> {
+            try (InputStream in = getAssets().open(BUNDLED_ASSET)) {
+                Bundles.ImportResult result = bundles.importBundle(in, "revanced-patches.rvp");
+                prefs.edit().putLong("bundledImported", stamp).apply();
+                main.post(() -> {
+                    if (!result.replaced || !emptyDash(result.oldVersion).equals(emptyDash(result.bundle.version))) {
+                        scanBundle(result.bundle);
+                    }
+                    renderContent();
+                });
+            } catch (Exception e) {
+                App.recordCrash(this, "встроенные патчи", e);
+            }
+        });
+    }
+
+    void restoreBundledPatches() {
+        prefs.edit().remove("bundledImported").apply();
+        importBundledPatchesOnce();
+        toast("Встроенный набор патчей восстанавливается…");
     }
 
     private void scanMissingCatalogs() {
